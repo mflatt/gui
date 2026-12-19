@@ -1046,7 +1046,7 @@ A @racket[canvas%] or @racket[editor-canvas%] created with the
 change to use the GPU, except to request it.
 
 The @racket['gpu] style is a request: a canvas draws with the GPU only
-on Mac OS, only when @racketmodname[racket/draw] uses Skia (see
+on Windows and Mac OS, only when @racketmodname[racket/draw] uses Skia (see
 @secref[#:doc '(lib "scribblings/draw/draw.scrbl") "skia-backend"]),
 and only when the GPU is available. A canvas with the @racket['gl] or
 @racket['combo] style does not draw with the GPU. Otherwise, the canvas
@@ -1056,6 +1056,15 @@ To request the GPU for all canvases without changing a program, set
 the @indexed-envvar{PLT_DRAW_GPU} environment variable to a value other
 than the empty string, @litchar{0}, or @litchar{no} before
 @racketmodname[racket/gui/base] is loaded.
+
+On Windows, drawing with the GPU uses Direct3D 12. If Windows provides
+only a software implementation of Direct3D 12, which is common within a
+virtual machine, then the GPU is considered unavailable, but setting
+@envvar{PLT_DRAW_GPU} to @litchar{software} requests the GPU for all
+canvases and allows the software implementation. That setting is
+intended for testing, since it is normally slower than drawing without
+the GPU. Also on Windows, a canvas that is used with
+@racket[register-collecting-blit] stops drawing with the GPU.
 
 Drawing with the GPU can touch pixels slightly differently than
 drawing with the CPU, especially along antialiased edges. To make an
@@ -1075,7 +1084,8 @@ get-argb-pixels], saving with @method[bitmap% save-file], and drawing
 the bitmap to a destination that does not draw with the GPU, such as
 a bitmap from @racket[make-bitmap] or a @racket[pdf-dc%].
 
-@history[#:added "1.82"]
+@history[#:added "1.82"
+         #:changed "1.83" @elem{Added support for Windows.}]
 
 @; ----------------------------------------
 
